@@ -125,8 +125,9 @@ async function loadAccounts(){
 $('createForm').addEventListener('submit',async e=>{
   e.preventDefault();
   $('createError').textContent='';
-  const form=new FormData(e.currentTarget);
-  const submit=e.currentTarget.querySelector('button[type="submit"],button:not([type])');
+  const createForm=e.currentTarget;
+  const form=new FormData(createForm);
+  const submit=createForm.querySelector('button[type="submit"],button:not([type])');
   if(submit)submit.disabled=true;
   try{
     await request('/api/v1/admin/users',{
@@ -137,7 +138,7 @@ $('createForm').addEventListener('submit',async e=>{
         displayName:String(form.get('displayName')||'').trim()
       })
     });
-    e.currentTarget.reset();
+    createForm.reset();
     await loadAccounts();
   }catch(err){
     $('createError').textContent=err.message;
