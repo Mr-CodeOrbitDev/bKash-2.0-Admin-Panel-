@@ -1,0 +1,33 @@
+name: Build Admin Panel
+
+# Adds a manual "Run workflow" button on the Actions tab.
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Basic sanity check (no leftover YOUR-BACKEND placeholder)
+        run: |
+          if grep -q "YOUR-BACKEND" config.js; then
+            echo "::error file=config.js::API_BASE_URL still has the placeholder value. Set it before deploying."
+            exit 1
+          fi
+          echo "config.js looks configured."
+
+      - name: Package static site
+        run: |
+          mkdir -p dist
+          cp index.html styles.css app.js config.js README.md dist/
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: admin-panel-build
+          path: dist

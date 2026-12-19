@@ -1,22 +1,24 @@
-# bKash 2.0 — Sandbox Admin Panel
+# bKash 2.0 — Admin Panel v2
 
-A standalone web admin panel for managing app-specific sandbox accounts. This panel is separate from the Flutter client application.
+A redesigned, animated, feature-rich sandbox admin console. Pure HTML/CSS/JS —
+no build step, no framework, deploys as a static site.
 
 ## Features
-- Administrator sign-in
-- Create sandbox accounts with an app-only phone number and 6-digit PIN
-- List accounts
-- Reset an account PIN
-- Enable or disable an account
+- Glassmorphism login screen with animated gradient background
+- Dashboard with live stat cards (total / active / disabled / created today) with count-up animation
+- Search + sort accounts (newest, oldest, name, active-first)
+- Create-account modal with a one-click random PIN generator
+- Reset-PIN modal (no more browser `prompt()`)
+- Animated enable/disable toggle switch
+- Toast notifications instead of `alert()`
+- Light / dark mode (remembers your choice)
+- Skeleton loading state + empty state
+- Fully responsive (mobile-friendly)
 
-> Use only test credentials created for this sandbox application. Do not enter real bKash credentials or real financial account PINs. This panel does not process payments.
+## Setup
+1. Open `config.js` and set `API_BASE_URL` to your deployed backend URL (already set to the current backend).
+2. Deploy this folder as a static site (Vercel: Root Directory = `/`, Framework = Other).
+3. Set the backend's `CORS_ORIGIN` environment variable to this panel's deployed URL, then redeploy the backend.
+4. Sign in with the `ADMIN_EMAIL` / `ADMIN_PASSWORD_HASH` configured on the backend.
 
-## Connect the backend
-1. Deploy the backend from the `backend/` directory in the companion `Mr-CodeOrbitDev/bKash-2.0` repository.
-2. Open `config.js` and replace `https://YOUR-BACKEND.vercel.app` with the deployed backend URL (no trailing slash).
-3. Deploy this repository as a separate static site (for example, on Vercel). Set the project root to `/`.
-4. Set the backend `CORS_ORIGIN` environment variable to the deployed Admin Panel origin.
-5. Configure `ADMIN_EMAIL` and `ADMIN_PASSWORD_HASH` in the backend deployment environment before signing in.
-
-## Important
-The repository contains the Admin Panel frontend only. It will not authenticate or manage accounts until the companion backend is deployed and `config.js` is configured.
+> Sandbox only — do not enter real financial credentials or real PINs.

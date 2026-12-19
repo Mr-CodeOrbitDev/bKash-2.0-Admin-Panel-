@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>bKash 2.0 — Admin Panel</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💳</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ===== Animated background blobs ===== -->
+<div class="bg-blobs" aria-hidden="true">
+  <span></span><span></span><span></span>
+</div>
+
+<!-- ===== Toast container ===== -->
+<div id="toastHost" class="toast-host"></div>
+
+<!-- ===== LOGIN SCREEN ===== -->
+<section id="loginScreen" class="screen login-screen">
+  <div class="login-card glass">
+    <div class="brand">
+      <div class="brand-mark">৳</div>
+      <div>
+        <h1>bKash 2.0</h1>
+        <p class="muted">Sandbox Admin Console</p>
+      </div>
+    </div>
+
+    <form id="loginForm" class="form" autocomplete="off">
+      <label class="field">
+        <span>Username</span>
+        <input name="email" type="text" autocomplete="username" required placeholder="your admin username">
+      </label>
+      <label class="field">
+        <span>Password</span>
+        <div class="input-with-icon">
+          <input id="loginPassword" name="password" type="password" autocomplete="current-password" required placeholder="••••••••">
+          <button type="button" class="icon-btn" id="togglePassword" aria-label="Show password">👁️</button>
+        </div>
+      </label>
+      <p class="error-text" id="loginError"></p>
+      <button type="submit" class="btn btn-primary btn-block" id="loginSubmit">
+        <span class="btn-label">Sign in</span>
+        <span class="spinner" hidden></span>
+      </button>
+    </form>
+
+    <p class="fine-print">Test credentials only. This console does not touch real money.</p>
+  </div>
+</section>
+
+<!-- ===== DASHBOARD ===== -->
+<section id="dashboard" class="screen dashboard hidden">
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark small">৳</div>
+      <div>
+        <h1>Account Admin</h1>
+        <p class="muted">Sandbox account management</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn ghost" id="themeToggle" aria-label="Toggle theme">🌙</button>
+      <button class="btn btn-ghost" id="logoutBtn">Sign out</button>
+    </div>
+  </header>
+
+  <!-- Stat cards -->
+  <div class="stat-grid">
+    <div class="stat-card fade-up" style="--d:0s">
+      <span class="stat-label">Total accounts</span>
+      <span class="stat-value" id="statTotal">0</span>
+      <span class="stat-icon">👥</span>
+    </div>
+    <div class="stat-card fade-up" style="--d:.06s">
+      <span class="stat-label">Active</span>
+      <span class="stat-value" id="statActive">0</span>
+      <span class="stat-icon accent-green">✅</span>
+    </div>
+    <div class="stat-card fade-up" style="--d:.12s">
+      <span class="stat-label">Disabled</span>
+      <span class="stat-value" id="statDisabled">0</span>
+      <span class="stat-icon accent-red">⛔</span>
+    </div>
+    <div class="stat-card fade-up" style="--d:.18s">
+      <span class="stat-label">Created today</span>
+      <span class="stat-value" id="statToday">0</span>
+      <span class="stat-icon accent-pink">✨</span>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="panel toolbar fade-up" style="--d:.22s">
+    <div class="search-box">
+      <span>🔎</span>
+      <input id="searchInput" type="search" placeholder="Search by phone or name…">
+    </div>
+    <select id="sortSelect" class="select">
+      <option value="newest">Newest first</option>
+      <option value="oldest">Oldest first</option>
+      <option value="name">Name (A–Z)</option>
+      <option value="active">Active first</option>
+    </select>
+    <button class="btn btn-ghost" id="refreshBtn">↻ Refresh</button>
+    <button class="btn btn-primary" id="openCreateBtn">+ New account</button>
+  </div>
+
+  <!-- Accounts panel -->
+  <div class="panel fade-up" style="--d:.28s">
+    <div class="section-head">
+      <h2>Accounts</h2>
+      <span class="muted" id="resultCount"></span>
+    </div>
+
+    <div id="skeletonList" class="skeleton-list">
+      <div class="skeleton-row"></div>
+      <div class="skeleton-row"></div>
+      <div class="skeleton-row"></div>
+    </div>
+
+    <div id="emptyState" class="empty-state hidden">
+      <div class="empty-emoji">🗂️</div>
+      <p>No accounts match your search.</p>
+    </div>
+
+    <div id="accountList" class="account-list"></div>
+  </div>
+</section>
+
+<!-- ===== Create account modal ===== -->
+<div class="modal-backdrop hidden" id="createModalBackdrop">
+  <div class="modal glass" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h2>Create sandbox account</h2>
+      <button class="icon-btn" id="closeCreateModal" aria-label="Close">✕</button>
+    </div>
+    <form id="createForm" class="form">
+      <label class="field">
+        <span>Phone number</span>
+        <input name="phoneNumber" placeholder="+8801XXXXXXXXX" required>
+      </label>
+      <label class="field">
+        <span>6-digit PIN</span>
+        <div class="input-with-icon">
+          <input name="pin" id="createPin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="••••••" required>
+          <button type="button" class="icon-btn" id="generatePin" title="Generate random PIN">🎲</button>
+        </div>
+      </label>
+      <label class="field">
+        <span>Display name <span class="muted">(optional)</span></span>
+        <input name="displayName" maxlength="120" placeholder="e.g. Test User">
+      </label>
+      <p class="error-text" id="createError"></p>
+      <button type="submit" class="btn btn-primary btn-block" id="createSubmit">
+        <span class="btn-label">Create account</span>
+        <span class="spinner" hidden></span>
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ===== Reset PIN modal ===== -->
+<div class="modal-backdrop hidden" id="pinModalBackdrop">
+  <div class="modal glass" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h2>Reset PIN</h2>
+      <button class="icon-btn" id="closePinModal" aria-label="Close">✕</button>
+    </div>
+    <p class="muted" id="pinModalTarget"></p>
+    <form id="pinForm" class="form">
+      <label class="field">
+        <span>New 6-digit PIN</span>
+        <div class="input-with-icon">
+          <input name="pin" id="resetPinInput" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="••••••" required>
+          <button type="button" class="icon-btn" id="generateResetPin" title="Generate random PIN">🎲</button>
+        </div>
+      </label>
+      <p class="error-text" id="pinError"></p>
+      <button type="submit" class="btn btn-primary btn-block" id="pinSubmit">
+        <span class="btn-label">Update PIN</span>
+        <span class="spinner" hidden></span>
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ===== Confirm dialog (logout / disable) ===== -->
+<div class="modal-backdrop hidden" id="confirmBackdrop">
+  <div class="modal glass confirm-modal" role="dialog" aria-modal="true">
+    <p id="confirmText"></p>
+    <div class="confirm-actions">
+      <button class="btn btn-ghost" id="confirmCancel">Cancel</button>
+      <button class="btn btn-danger" id="confirmOk">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
